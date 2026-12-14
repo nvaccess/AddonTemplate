@@ -7,7 +7,7 @@ name = "addonTemplate"
 version = "0.1.0"
 description = "NVDA Addon Template"
 dependencies = [
-	"pyright>=1.1.407",
+	"ty>=1.4.0",
 	"ruff>=0.2.0",
 ]
 

@@ -5,8 +5,10 @@
 """Unit test suite for syncAddonTool package."""
 
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
+from typing import Any
 
 # Import functions from their exact module location within syncAddonTool
 from syncAddonTool.buildVarsSync import extractBuildvarsMetadata, mergeBuildvarsFile
@@ -22,7 +24,7 @@ FIXTURES_DIR: Path = Path(__file__).parent / "fixtures"
 
 
 def load_tests(
-	loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None
+	loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str | None,
 ) -> unittest.TestSuite:
 	"""Protocol function to override default unittest test loading order.
 
@@ -58,7 +60,7 @@ class TestSyncAddonTool(unittest.TestCase):
 			globalVars: dict
 			metadata, globalVars = extractBuildvarsMetadata(projBvPath)
 			status: str = mergeBuildvarsFile(
-				projBvPath, tplBvPath, metadata, globalVars, dryRun=False
+				projBvPath, tplBvPath, metadata, globalVars, dryRun=False,
 			)
 
 			self.assertEqual(status, "merged & structured (AST verified)")
@@ -240,14 +242,14 @@ class TestSyncAddonTool(unittest.TestCase):
 
 	def testMergeDependencyLists(self) -> None:
 		"""Ensure dependency lists merge updates existing package versions while preserving custom ones."""
-		projDeps: list[str] = ["pyright>=1.1.0", "requests>=2.28.0", "ruff==0.1.0"]
-		tplDeps: list[str] = ["pyright>=1.2.0", "ruff==0.2.0", "pytest"]
+		projDeps: list[str] = ["ty>=1.3.0", "requests>=2.28.0", "ruff==0.1.0"]
+		tplDeps: list[str] = ["ty>=1.4.0", "ruff==0.2.0", "pytest"]
 
 		merged: list[str] = mergeDependencyLists(projDeps, tplDeps)
 
 		# Check that versions from template override project versions
-		self.assertIn("pyright>=1.2.0", merged)
-		self.assertNotIn("pyright>=1.1.0", merged)
+		self.assertIn("ty>=1.4.0", merged)
+		self.assertNotIn("ty>=1.3.0", merged)
 		self.assertIn("ruff==0.2.0", merged)
 
 		# Check that custom dependency is preserved
@@ -255,6 +257,44 @@ class TestSyncAddonTool(unittest.TestCase):
 
 		# Check that new template dependency is added
 		self.assertIn("pytest", merged)
+
+	def testMergeDependencyListsReplacesPyright(self) -> None:
+		"""Ensure pyright, including its extras, is replaced by the template's ty."""
+		projDeps: list[str] = ["pyright[nodejs]==1.1.407", "ruff==0.1.0"]
+		tplDeps: list[str] = ["ty==1.4.0", "ruff==0.2.0"]
+
+		merged: list[str] = mergeDependencyLists(projDeps, tplDeps)
+
+		self.assertIn("ty==1.4.0", merged)
+		self.assertFalse(any(dep.startswith("pyright") for dep in merged), merged)
+
+	def testMergePyprojectTomlDropsPyrightTable(self) -> None:
+		"""Ensure the user's pyright configuration is removed and the template's ty configuration added."""
+		with tempfile.TemporaryDirectory() as tempDir:
+			projToml: Path = Path(tempDir) / "pyproject.toml"
+			tplToml: Path = Path(tempDir) / "template_pyproject.toml"
+
+			projToml.write_text(
+				'[project]\n'
+				'name = "myAddon"\n'
+				'[tool.pyright]\n'
+				'typeCheckingMode = "strict"\n',
+				encoding="utf-8",
+			)
+
+			tplToml.write_text(
+				'[project]\n'
+				'name = "addonTemplate"\n'
+				'[tool.ty.rules]\n'
+				'missing-type-argument = "error"\n',
+				encoding="utf-8",
+			)
+
+			mergePyprojectToml(projToml, tplToml, metadataDict={}, dryRun=False)
+
+			toolTable: dict[str, Any] = tomllib.loads(projToml.read_text(encoding="utf-8"))["tool"]
+			self.assertIn("ty", toolTable)
+			self.assertNotIn("pyright", toolTable)
 
 	def testMergePyprojectTomlIntelligent(self) -> None:
 		"""Ensure pyproject.toml is intelligently merged without duplicating dependencies."""
@@ -265,21 +305,21 @@ class TestSyncAddonTool(unittest.TestCase):
 			projToml.write_text(
 				'[project]\n'
 				'name = "myAddon"\n'
-				'dependencies = ["requests>=2.0.0", "pyright>=1.0.0"]\n',
+				'dependencies = ["requests>=2.0.0", "ty>=1.3.0"]\n',
 				encoding="utf-8",
 			)
 
 			tplToml.write_text(
 				'[project]\n'
 				'name = "addonTemplate"\n'
-				'dependencies = ["pyright>=2.0.0", "ruff"]\n'
+				'dependencies = ["ty>=1.4.0", "ruff"]\n'
 				'[dependency-groups]\n'
 				'dev = ["pytest"]\n',
 				encoding="utf-8",
 			)
 
 			status: str = mergePyprojectToml(
-				projToml, tplToml, metadataDict={}, dryRun=False
+				projToml, tplToml, metadataDict={}, dryRun=False,
 			)
 			self.assertEqual(status, "merged intelligently (tomlkit)")
 
@@ -300,22 +340,22 @@ class TestSyncAddonTool(unittest.TestCase):
 			tplToml.write_text(templateFixture.read_text(encoding="utf-8"), encoding="utf-8")
 
 			status: str = mergePyprojectToml(
-				projToml, tplToml, metadataDict={}, dryRun=False
+				projToml, tplToml, metadataDict={}, dryRun=False,
 			)
 			self.assertEqual(status, "merged intelligently (tomlkit)")
 
 			content: str = projToml.read_text(encoding="utf-8")
 
-			# Verify that higher user version 1.1.411 is retained over template version 1.1.407
+			# Verify that higher user version 1.4.1 is retained over template version 1.4.0
 			self.assertIn(
-				"1.1.411",
+				"1.4.1",
 				content,
-				"Higher user version 1.1.411 was not preserved in pyproject.toml",
+				"Higher user version 1.4.1 was not preserved in pyproject.toml",
 			)
 			self.assertNotIn(
-				"1.1.407",
+				"1.4.0",
 				content,
-				"Lower template version 1.1.407 should have been overridden",
+				"Lower template version 1.4.0 should have been overridden",
 			)
 
 	def testMergePyprojectTomlPreservesHigherTemplateVersions(self) -> None:
@@ -331,7 +371,7 @@ class TestSyncAddonTool(unittest.TestCase):
 			tplToml.write_text(templateFixture.read_text(encoding="utf-8"), encoding="utf-8")
 
 			status: str = mergePyprojectToml(
-				projToml, tplToml, metadataDict={}, dryRun=False
+				projToml, tplToml, metadataDict={}, dryRun=False,
 			)
 			self.assertEqual(status, "merged intelligently (tomlkit)")
 

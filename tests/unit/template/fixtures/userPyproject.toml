@@ -7,7 +7,7 @@ name = "myAddon"
 version = "1.0.0"
 description = "My test addon"
 dependencies = [
-	"pyright>=1.1.411",
+	"ty>=1.4.1",
 	"ruff>=0.1.0",
 	"requests>=2.28.0",
 ]
