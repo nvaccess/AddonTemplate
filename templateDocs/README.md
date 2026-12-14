@@ -60,12 +60,12 @@ The provided GitHub Actions workflow (`.github/workflows/build_addon.yml`) also 
 You need the following software to use this code for your NVDA add-on development and packaging:
 
 * a Python distribution (3.13 64-bit or later is recommended). Check the [Python Website](https://www.python.org) for Windows Installers.
-* Scons - [Website](https://www.scons.org/) - version 4.10.1 or later. You can install it via PIP.
+* Scons - [Website](https://www.scons.org/) - version 4.10.1 or later. The template provides it in the add-on's Python environment.
 * GNU Gettext tools (recommended).
 Needed if you want to have localization support for your add-on.
 Any Linux distro or cygwin have those installed.
 You can find Windows builds [here](https://mlocati.github.io/articles/gettext-iconv-windows.html).
-* Markdown 3.8.2 or later, if you want to convert documentation files to HTML documents. You can install it via PIP.
+* Markdown 3.8.2 or later, if you want to convert documentation files to HTML documents. The template provides it in the add-on's Python environment.
 * Optional: additional tools such as linters and type checkers defined in pyproject.toml file.
 
 Note: you may not need these tools in a local build environment; you can use [GitHub Actions](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions) to build and package your add-ons.
@@ -198,7 +198,7 @@ A [translation guide for translators](./docs/l10n/addonTranslators.md) is also a
 
 The template includes configuration files for use with additional tools such as linters. These include:
 
-* Ruff: a Python linter written in Rust (0.4.10 or later, can be installed with PIP).
+* Ruff: a Python linter written in Rust (0.4.10 or later, provided in the add-on's Python environment).
 * ty: a Python static type checker (1.4.0 or later, provided in the add-on's Python environment).
 
 Read the documentation for the tools you wish to use when building and developing add-ons.
