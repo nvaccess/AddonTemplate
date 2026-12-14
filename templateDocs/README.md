@@ -41,7 +41,7 @@ In addition, this template includes configuration files for the following tools 
 	* Press `control+shift+m` after saving a file to search for problems.
 	* Use arrow and tab keys for the autocompletion feature.
 	* Press `control+shift+p` to open the commands palette and search for recommended extensions to install or check if they are installed.
-* Pyright (pyproject.toml/tool.pyright sections): a Python static type checker. Sections starting with tool.pyright house configuration options for Pyright.
+* ty (pyproject.toml/tool.ty sections): a Python static type checker. Sections starting with tool.ty house configuration options for ty.
 
 ## Automatic checks on GitHub
 
@@ -199,7 +199,7 @@ A [translation guide for translators](./docs/l10n/addonTranslators.md) is also a
 The template includes configuration files for use with additional tools such as linters. These include:
 
 * Ruff: a Python linter written in Rust (0.4.10 or later, can be installed with PIP).
-* Pyright: a Python static type checker (1.1.402 or later, can be installed with PIP).
+* ty: a Python static type checker (1.4.0 or later, provided in the add-on's Python environment).
 
 Read the documentation for the tools you wish to use when building and developing add-ons.
 
