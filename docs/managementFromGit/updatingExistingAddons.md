@@ -97,7 +97,8 @@ The tool automatically supports updating two types of legacy add-ons:
 
 - **Modern Structure (AddonInfo-based):**
   For newer add-ons that already use the `AddonInfo` object but need upstream template updates, the tool checks for any missing metadata keys in `buildVars.py` to insert them.
-  It safely updates `pyproject.toml` dependencies and versions while preserving your custom configuration rules for tools like `pyright` and `ruff`.
+  It safely updates `pyproject.toml` dependencies and versions while preserving your custom configuration rules for tools like `ty` and `ruff`.
+  It replaces the `pyright` dependency with `ty`, and removes the `[tool.pyright]` section.
 
 ### Prerequisites
 

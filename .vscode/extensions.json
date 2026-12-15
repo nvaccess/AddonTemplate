@@ -4,7 +4,7 @@
 	// List of extensions which should be recommended for users of this workspace.
 	"recommendations": [
 		"ms-python.python",
-		"ms-python.vscode-pylance",
+		"astral-sh.ty",
 		"redhat.vscode-yaml",
 		"charliermarsh.ruff"
 	],

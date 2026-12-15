@@ -130,10 +130,11 @@ hooks = [
 repo = "local"
 hooks = [
   {
-    id = "pyright",
-    name = "type check with pyright",
-    entry = "uv run pyright",
+    id = "ty",
+    name = "type check with ty",
+    entry = "uv run ty check --fix",
     language = "system",
-    types = ["python"]
+    types = ["python"],
+    pass_filenames = false
   }
 ]

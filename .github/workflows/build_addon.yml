@@ -27,6 +27,8 @@ jobs:
       uses: astral-sh/setup-uv@v10.4.2
       with:
         enable-cache: true
+    - name: Checkout NVDA source for ty
+      run: git clone --depth 1 --no-recurse-submodules https://github.com/nvaccess/nvda.git ../nvda
     - name: Install dependencies
       run: |
         sudo apt-get update  -y
