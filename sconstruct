@@ -19,9 +19,8 @@ from SCons.Script import EnsurePythonVersion, Variables, BoolVariable, Environme
 # Imports for type hints
 from SCons.Node import FS
 
-# Add-on localization exchange facility and the template requires Python 3.10.
-# For best practice, use Python 3.11 or later to align with NVDA development.
-EnsurePythonVersion(3, 10)
+# Add-on localization exchange facility and tools in the template require Python 3.13.
+EnsurePythonVersion(3, 13)
 
 # Bytecode should not be written for build vars module to keep the repository root folder clean.
 sys.dont_write_bytecode = True
